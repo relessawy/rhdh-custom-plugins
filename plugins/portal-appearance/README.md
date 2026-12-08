@@ -61,3 +61,11 @@ Overview cannot be hidden. Hiding the current tab returns to Overview; bookmarks
 and permissions are unchanged. Topology uses the OpenShift logo.
 
 ![Tab visibility controls](../../docs/images/portal-tab-visibility.jpg)
+
+## Customer colors
+
+Version 0.5.0 inherits the active RHDH theme for navigation, tabs and overview
+accents. Chart 0.2.0 maps customer branding into that native theme, so separate
+customer builds are not required. Hosts that expose custom frontend configuration
+can optionally override `portalAppearance.accent`, `accentDark`, `tint`, `ink` and
+`border`. Color overrides must be six-digit hexadecimal values. Product icons and saved tab-order/visibility behavior are unchanged.

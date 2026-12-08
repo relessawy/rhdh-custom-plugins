@@ -1,32 +1,36 @@
+import { useTheme } from "@material-ui/core/styles";
+import { palette } from "./palette";
 import { BrandIcon, hasBrandIcon, tabLabel } from "./brands";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { identityApiRef, useApi } from "@backstage/core-plugin-api";
+import { identityApiRef, configApiRef, useApi } from "@backstage/core-plugin-api";
 import { Tab, move, orderedTabs, parseOrder, visibleTabs } from "./order";
 
 const css = `
 [data-acme-native-tabs] { display: none !important; }
-.acme-tabs-shell { background:#FFF; color:#292524; padding:8px 16px 0; border-bottom:3px solid #DA1710; }
+.acme-tabs-shell { background:#FFF; color:#292524; padding:8px 16px 0; border-bottom:3px solid var(--portal-accent); }
 .acme-tabs-tools { display:flex; justify-content:flex-end; padding:0 0 6px; }
-.acme-tabs-shell button { font:inherit; cursor:pointer; border:1px solid #DED8D4; background:#FFF; color:#5B2925; border-radius:6px; padding:5px 10px; }
+.acme-tabs-shell button { font:inherit; cursor:pointer; border:1px solid var(--portal-border); background:#FFF; color:var(--portal-ink); border-radius:6px; padding:5px 10px; }
 .acme-tabs-shell button:disabled { opacity:.4; cursor:default; }
 .acme-tab-strip { display:flex; gap:6px; align-items:end; overflow-x:auto; padding:4px 3px 0; scrollbar-width:thin; }
-.acme-tab-strip a { display:flex; gap:8px; align-items:center; flex-shrink:0; box-sizing:border-box; min-height:44px; padding:12px 16px; border:1px solid #DED8D4; border-bottom:0; border-radius:10px 10px 0 0; background:linear-gradient(#FFF,#F0ECE9); color:#443C38 !important; font-weight:600; text-decoration:none !important; box-shadow:0 -1px 3px #37191412; }
-.acme-tab-strip a:hover { background:#FCE9E7; }
-.acme-tab-strip a[aria-selected=true] { background:linear-gradient(#E5231C,#C9140E); color:white !important; border-color:#C9140E; min-height:48px; box-shadow:0 -2px 7px #96140C2E; }
-.acme-tab-strip a[aria-selected=true] > img { filter:brightness(0) invert(1); }
-.acme-tab-strip a[data-drop=true] { outline:3px dashed #9A170F; outline-offset:-4px; }
-.acme-tabs-shell :focus-visible { outline:3px solid #74221D; outline-offset:-3px; }
+.acme-tab-strip a { display:flex; gap:8px; align-items:center; flex-shrink:0; box-sizing:border-box; min-height:44px; padding:12px 16px; border:1px solid var(--portal-border); border-bottom:0; border-radius:10px 10px 0 0; background:linear-gradient(#FFF,#F0ECE9); color:var(--portal-ink) !important; font-weight:600; text-decoration:none !important; box-shadow:0 -1px 3px #37191412; }
+.acme-tab-strip a:hover { background:var(--portal-tint); }
+.acme-tab-strip a[aria-selected=true] { background:linear-gradient(var(--portal-accent),var(--portal-accent-dark)); color:white !important; border-color:var(--portal-accent-dark); min-height:48px; box-shadow:0 -2px 7px #96140C2E; }
+.acme-tab-strip a[aria-selected=true] > img[src^="data:image/svg+xml"]:not([data-brand="acr"]) { filter:brightness(0) invert(1); }
+.acme-tab-strip a[aria-selected=true] > img:is([data-brand="acr"],[data-brand="xray"]) { background:white !important; border-radius:3px; }
+.acme-tab-strip a[data-drop=true] { outline:3px dashed var(--portal-accent); outline-offset:-4px; }
+.acme-tabs-shell :focus-visible { outline:3px solid var(--portal-accent-dark); outline-offset:-3px; }
 .acme-tab-strip a[aria-selected=true]:focus-visible { outline-color:white; }
-.acme-tabs-editor { padding:12px; margin-bottom:10px; background:#FAF6F4; border:1px solid #E5DCD6; border-radius:8px; }
+.acme-tabs-editor { padding:12px; margin-bottom:10px; background:var(--portal-tint); border:1px solid #E5DCD6; border-radius:8px; }
 .acme-tabs-editor p { margin:0 0 10px; font-size:13px; }
 .acme-tabs-editor ol { list-style:none; padding:0; margin:8px 0; display:flex; flex-wrap:wrap; gap:8px; }
-.acme-tabs-editor li { display:flex; align-items:center; gap:6px; padding:6px; background:white; border:1px solid #DED8D4; border-radius:6px; }
+.acme-tabs-editor li { display:flex; align-items:center; gap:6px; padding:6px; background:white; border:1px solid var(--portal-border); border-radius:6px; }
 .acme-tabs-editor li span { padding:0 4px; }
 .acme-tab-status { font-size:12px; margin-right:10px; align-self:center; }
 `;
 const icons: Record<string, string> = {
+  "release-configuration": "M3 6h7m4 0h7M3 12h13m4 0h1M3 18h3m4 0h11M10 3h4v6h-4zM16 9h4v6h-4zM6 15h4v6H6z",
   scorecard: "M5 3h14v18H5zM8 8l1 1 2-2m2 1h3M8 13l1 1 2-2m2 1h3M8 18h8",
   overview: "M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9",
   ci: "M3 12h5m8 0h5M8 8h8v8H8zM3 9v6m18-6v6",
@@ -63,6 +67,24 @@ function Icon({ id }: { id: string }) {
 }
 
 export function CatalogTabAppearance() {
+  const config = useApi(configApiRef);
+  const theme = useTheme<any>();
+  const nativeColors: Record<string, string | undefined> = {
+    accent: theme.palette?.primary?.main,
+    accentDark: theme.palette?.primary?.dark,
+    tint: theme.palette?.secondary?.light || theme.palette?.navigation?.background,
+    ink: theme.palette?.navigation?.color,
+    border: theme.palette?.grey?.[300],
+    navigation: theme.palette?.navigation?.background,
+  };
+  const colors = palette(key => config.getOptionalString(`portalAppearance.${key}`) || nativeColors[key]);
+  const themeCss = `:root { --portal-accent:${colors.accent}; --portal-accent-dark:${colors.accentDark}; --portal-tint:${colors.tint}; --portal-border:${colors.border}; --portal-ink:${colors.ink}; --rhdh-health-accent:${colors.accent}; }
+#global-header {background:${colors.accentDark} !important;color:#fff;}
+#global-header [class*="MuiIconButton-root"], #global-header a {color:#fff !important;}
+#global-header [data-testid="global-header-company-logo"] {background:#fff;border-radius:8px;padding:3px 10px;margin-right:16px;}
+#global-header input {background:#fff;color:${colors.ink};border-radius:6px;}
+#global-header button, #global-header svg, #global-header [class*="MuiTypography-root"] {color:#fff !important;}
+${css}`;
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [hidden, setHidden] = useState<string[]>([]);
@@ -197,10 +219,10 @@ export function CatalogTabAppearance() {
       );
     setDrop("");
   }
-  if (!base || !host) return null;
+  if (!base || !host) return <style>{themeCss}</style>;
   return createPortal(
     <section className="acme-tabs-shell" aria-label="Application navigation">
-      <style>{css}</style>
+      <style>{themeCss}</style>
       <div className="acme-tabs-tools">
         <span className="acme-tab-status" role="status">
           {message}
@@ -355,3 +377,4 @@ export function CatalogTabAppearance() {
     host
   );
 }
+export { TopologyEnvironments, TopologyEnvironmentContext } from './TopologyEnvironments';

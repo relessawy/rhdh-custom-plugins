@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "portalAppearance": {
+      "type": "object",
+      "visibility": "frontend",
+      "properties": {
+        "accent": {
+          "type": "string",
+          "visibility": "frontend"
+        },
+        "accentDark": {
+          "type": "string",
+          "visibility": "frontend"
+        },
+        "tint": {
+          "type": "string",
+          "visibility": "frontend"
+        },
+        "ink": {
+          "type": "string",
+          "visibility": "frontend"
+        },
+        "border": {
+          "type": "string",
+          "visibility": "frontend"
+        },
+        "navigation": {
+          "type": "string",
+          "visibility": "frontend"
+        }
+      }
+    }
+  }
+}

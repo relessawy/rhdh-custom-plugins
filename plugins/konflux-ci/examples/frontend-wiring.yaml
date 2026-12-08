@@ -1,0 +1,29 @@
+dynamicPlugins:
+  frontend:
+    rhdh-custom-plugins.plugin-konflux-ci:
+      entityTabs:
+        - path: /konflux-ci
+          title: Konflux CI
+          mountPoint: entity.page.konflux-ci
+        - path: /conforma-policy
+          title: Conforma Policy
+          mountPoint: entity.page.conforma-policy
+        - path: /release-configuration
+          title: Release Configuration
+          mountPoint: entity.page.release-configuration
+      mountPoints:
+        - mountPoint: entity.page.konflux-ci/cards
+          importName: KonfluxCI
+          config:
+            layout: {gridColumn: '1 / -1'}
+            if: {allOf: [isKonfluxCIAvailable]}
+        - mountPoint: entity.page.conforma-policy/cards
+          importName: ConformaPolicy
+          config:
+            layout: {gridColumn: '1 / -1'}
+            if: {allOf: [isConformaPolicyAvailable]}
+        - mountPoint: entity.page.release-configuration/cards
+          importName: ReleaseConfiguration
+          config:
+            layout: {gridColumn: '1 / -1'}
+            if: {allOf: [{hasAnnotation: konflux-ci.dev/show-release-configuration}]}

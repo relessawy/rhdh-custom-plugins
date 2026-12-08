@@ -1,0 +1,8 @@
+{
+  "name": "@rhdh-custom-plugins/scaffolder-backend-module-store-onboarding-dynamic",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "main": "index.cjs",
+  "backstage": {"role":"backend-plugin-module","pluginId":"scaffolder"},
+  "peerDependencies": {"@backstage/backend-plugin-api":"*","@backstage/plugin-scaffolder-node":"*"}
+}
