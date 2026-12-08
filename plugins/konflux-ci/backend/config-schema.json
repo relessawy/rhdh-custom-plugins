@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "properties": {
+    "konfluxApprovals": {
+      "type": "object",
+      "properties": {
+        "application": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "preprod": {
+          "type": "object",
+          "properties": {
+            "plan": {
+              "type": "string"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "plan",
+            "users"
+          ]
+        },
+        "production": {
+          "type": "object",
+          "properties": {
+            "plan": {
+              "type": "string"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "plan",
+            "users"
+          ]
+        },
+        "requireEvidence": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "application",
+        "namespace",
+        "component",
+        "preprod",
+        "production"
+      ]
+    },
+    "konfluxApprovalProfiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "application": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "preprod": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "plan",
+              "users"
+            ]
+          },
+          "production": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "plan",
+              "users"
+            ]
+          },
+          "requireEvidence": {
+            "type": "boolean"
+          },
+          "builds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "application",
+          "namespace",
+          "component",
+          "preprod",
+          "production",
+          "builds"
+        ]
+      }
+    }
+  }
+}

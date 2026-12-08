@@ -14,3 +14,9 @@ For future tabs, use the product icon for product integrations. Generic capabili
 PagerDuty: Simple Icons PagerDuty mark, green #06AC38, transparent SVG.
 
 Kiali: official [Kiali UI logo](https://github.com/kiali/kiali-ui/blob/master/src/assets/img/logo-lightbkg.svg), Apache-2.0 repository. The SVG viewport shows the emblem; original paths and colors are retained.
+
+Konflux CI uses the [official Konflux mark](https://konflux-ci.dev/img/favicon.ico). Conforma Policy uses the [official Conforma Seadog mark](https://conforma.dev/favicon-32x32.png). Both marks are bundled locally.
+
+The Trusted Profile Analyzer, Image Signing (Trusted Artifact Signer), and ACS Security tabs use the Red Hat product PNGs supplied for the Retail demo.
+
+Azure Container Registry uses the Container Registries icon from the [Microsoft architecture icon set](https://learn.microsoft.com/en-us/azure/architecture/icons/). JFrog Xray uses the JFrog mark from the [official JFrog developer extension](https://github.com/jfrog/jfrog-vscode-extension/blob/master/resources/extensionIcon.png). Both retain their original colors when selected.

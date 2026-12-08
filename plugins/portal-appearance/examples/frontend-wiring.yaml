@@ -6,3 +6,11 @@ dynamicPlugins:
           importName: CatalogTabAppearance
           config:
             position: above-main-content
+        - mountPoint: entity.page.topology/cards
+          importName: TopologyEnvironments
+          config:
+            layout:
+              gridColumn: 1 / -1
+              gridRow: 1
+        - mountPoint: entity.page.topology/context
+          importName: TopologyEnvironmentContext

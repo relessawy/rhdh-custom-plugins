@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: konflux-ci-reader}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: konflux-ci-reader}
+rules:
+  - apiGroups: [tekton.dev]
+    resources: [pipelines]
+    resourceNames: ["${CONFORMA_PIPELINE}"]
+    verbs: [get]
+  - apiGroups: [tekton.dev]
+    resources: [pipelineruns, taskruns]
+    verbs: [get, list]
+  - apiGroups: [appstudio.redhat.com]
+    resources: [snapshots, releaseplans, releases]
+    verbs: [list]
+  - apiGroups: ['']
+    resources: [pods, pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: konflux-ci-reader}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: konflux-ci-reader}
+subjects:
+  - {kind: ServiceAccount, name: konflux-ci-reader, namespace: "${NAMESPACE}"}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: konflux-ci-reader}
+spec:
+  podSelector: {matchLabels: {app: konflux-ci-reader}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: "${PORTAL_NAMESPACE}"}}
+          podSelector: {matchLabels: {app.kubernetes.io/instance: "${PORTAL_RELEASE}", app.kubernetes.io/component: backstage}}
+      ports: [{protocol: TCP, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: konflux-ci-reader}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: konflux-ci-reader}}
+  template:
+    metadata: {labels: {app: konflux-ci-reader}}
+    spec:
+      serviceAccountName: konflux-ci-reader
+      containers:
+        - name: reader
+          image: registry.access.redhat.com/ubi9/nodejs-22-minimal@sha256:b90855a16ee7e7e94fc9e70d1d83b7be048f2fa5dc273304d1e8dfbc3f2a5e09
+          command: [/bin/sh, -ec]
+          args:
+            - cat /var/run/secrets/kubernetes.io/serviceaccount/*ca.crt > /tmp/ca.pem && exec node /app/server.cjs
+          env:
+            - {name: NODE_EXTRA_CA_CERTS, value: /tmp/ca.pem}
+            - {name: BUILD_LIST_SINCE, value: "${BUILD_LIST_SINCE}"}
+            - {name: NAMESPACE, value: "${NAMESPACE}"}
+            - {name: PREPROD_RELEASE_PLAN, value: "${PREPROD_RELEASE_PLAN}"}
+            - {name: PRODUCTION_RELEASE_PLAN, value: "${PRODUCTION_RELEASE_PLAN}"}
+            - {name: GITOPS_COMMIT_URL, value: "${GITOPS_COMMIT_URL}"}
+            - {name: ARGO_APPLICATION_URL, value: "${ARGO_APPLICATION_URL}"}
+            - {name: KONFLUX_URL, value: "${KONFLUX_URL}"}
+            - {name: CONFORMA_PIPELINE, value: "${CONFORMA_PIPELINE}"}
+            - {name: ARGO_NAMESPACE, value: "${ARGO_NAMESPACE}"}
+            - {name: WORKFLOW_NAMESPACE_PREFIX, value: "${WORKFLOW_NAMESPACE_PREFIX}"}
+            - {name: COMPONENT, value: "${COMPONENT}"}
+            - {name: APPLICATION, value: "${APPLICATION}"}
+            - {name: IMAGE_REPOSITORY, value: "${IMAGE_REPOSITORY}"}
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, runAsNonRoot: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: reader, mountPath: /app, readOnly: true}
+            - {name: package, mountPath: /assets, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: reader, configMap: {name: "${READER_CONFIG}"}}
+        - {name: package, configMap: {name: "${PACKAGE_CONFIG}"}}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: konflux-ci-reader}
+spec:
+  selector: {app: konflux-ci-reader}
+  ports: [{name: http, port: 8080, targetPort: 8080}]
