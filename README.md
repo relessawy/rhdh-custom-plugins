@@ -1,12 +1,13 @@
 # RHDH Custom Plugins
 
-Reusable custom dynamic plugins for Red Hat Developer Hub. Each integration has
-independently installable packages, configuration and installation instructions.
+Use these Red Hat Developer Hub plugins to follow builds and releases, review supply chain evidence, and connect self-service requests to an approval workflow.
 
 ## Custom plugins
 
 | Plugin | Function |
 |---|---|
+| [Konflux CI](plugins/konflux-ci/README.md) | Follow Tekton tasks and logs, inspect release policy and evidence, and track a selected image digest through promotion |
+| [Store Onboarding](plugins/store-onboarding/backend/index.cjs) | RHDH Scaffolder actions for requesting capacity, notifying the approver, recording a decision and validating a vendor image |
 | [Jenkins Stage Progress & Logs](plugins/jenkins-stage-progress/README.md) | Extends the community Jenkins experience with pipeline stages, build history and task logs directly in RHDH |
 | [Snyk Security](plugins/snyk-security/README.md) | Source, dependency and container-image security status |
 | [Splunk Application Logs](plugins/splunk-logs/README.md) | Application request health, error rate and recent errors |
@@ -18,6 +19,23 @@ independently installable packages, configuration and installation instructions.
 
 RHDH requires authenticated users, a working catalog and the backend services
 specified by each integration. Provider credentials stay in backend Secrets.
+
+## Supply chain and onboarding integrations
+
+**Follow a release.** On the component’s **Konflux CI** tab, select a build to see its Tekton task graph and step logs. Select a promotion stage to inspect its Conforma result, review the approval evidence or open the release pipeline. **Release Configuration** shows how a ReleasePlan matches its ReleasePlanAdmission. **Conforma Policy** shows the configured signature and attestation checks. See the [reader and approval setup](plugins/konflux-ci/README.md) and [example tab configuration](plugins/konflux-ci/examples/frontend-wiring.yaml).
+
+**Inspect evidence.** The Konflux frontend also exports views for Trusted Profile Analyzer (SBOM and findings), Trusted Artifact Signer (Cosign verification and Rekor inclusion), Advanced Cluster Security (scan and policy results), Azure Container Registry (published image) and JFrog Xray (dependency scan). Each view requires its evidence source and RHDH tab configuration. The Store Rollout view tracks pilot approval, rollout batches and retries. See the [evidence views](plugins/konflux-ci/frontend/src/ImageEvidence.tsx) and [store rollout view](plugins/konflux-ci/frontend/src/StoreFleet.tsx).
+
+**Request an application environment.** The [store application template](https://github.com/relessawy/konflux-supply-chain-demo/blob/main/scenarios/retail-edge/onboarding/template.yaml) calls these [custom Scaffolder actions](plugins/store-onboarding/backend/index.cjs). The template starts the Orchestrator workflow after recording the request.
+
+| Action | What happens in RHDH |
+|---|---|
+| `retail:store:request` | Saves the application details and requested capacity and returns a request ID. |
+| `retail:store:notify` | Sends the designated approver a notification linked to the pre-filled review form. |
+| `retail:store:decide` | Records the approver’s decision against the original request. |
+| `retail:store:validate-vendor` | Starts a staged vendor-image policy check and reports whether promotion was blocked. |
+
+The [companion demo repository](https://github.com/relessawy/konflux-supply-chain-demo) contains the application blueprints, workflows and GitOps examples. Access to that private repository is required to open the template and scenario assets.
 
 ## Native and community integrations
 
@@ -54,8 +72,7 @@ Operator configuration. The versioned chart and checksums are available in
 
 ## Build the plugins
 
-**`scripts/build.sh` is the supported build entry point.** It produces deployable
-frontend/backend archives from the committed dependency lockfiles.
+Run `bash scripts/build.sh --help` for the eight plugins supported by the shared build. Konflux CI and Store Onboarding currently have source in this repository and are outside the build script’s target list. The Konflux reader installation example requires packaged frontend and backend archives.
 
 Use Node 24, npm and tar; Snyk and Splunk builds also require Python 3.
 From the repository root:
@@ -63,7 +80,7 @@ From the repository root:
 ```sh
 bash scripts/build.sh --help
 bash scripts/build.sh splunk-logs    # Build just one integration
-bash scripts/build.sh all            # Build all eight sequentially
+bash scripts/build.sh all            # Build the eight supported targets
 ```
 
 Each successful build writes `.tgz` files (Overview and Appearance are frontend-only), `SHA256SUMS`,
@@ -80,6 +97,8 @@ workflow, output examples, Helm/Operator instructions and troubleshooting.
 
 ```text
 plugins/
+  konflux-ci/              frontend/ backend/ reader/ examples/ README.md
+  store-onboarding/        backend/ (Scaffolder actions)
   jenkins-stage-progress/   frontend/ backend/ examples/ README.md
   snyk-security/            frontend/ backend/ examples/ README.md
   splunk-logs/             frontend/ backend/ ingestion/ examples/ README.md
